@@ -1,41 +1,59 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (manifest `scene_actions`).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Each handler receives the RESOLVED fields (scene variables substituted,
+// defaults applied, validated by the core) and the sync controller
+// (src/sync.js), and resolves the declared `outputs` (scalars only), readable
+// by the following actions of the scene. Throwing fails this action only.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// None of them fires a scene event: a refresh asked by a scene is a
+// non-periodic one, see src/sync.js.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { findEntry } from './devices/index.js';
+import { account } from './devices/account.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+// Options of the `balance_type` field of get_balance.
+export const BALANCE_TYPES = { EFFECTIVE: 'effective', CLEARED: 'cleared' };
+
+const countGoals = (snapshot) =>
+  snapshot.accounts.reduce((total, a) => total + a.savingsGoals.length, 0);
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async refresh_balances(_gladys, { sync }) {
+    logger.info('Scene action refresh_balances');
+    const snapshot = await sync.refresh();
+    return {
+      account_count: snapshot.accounts.length,
+      savings_goal_count: countGoals(snapshot),
+    };
+  },
+
+  async get_balance(gladys, { fields, sync }) {
+    logger.info(`Scene action get_balance <- ${fields.device}`);
+    // The latest refresh is at most `poll_frequency` old; read the API only
+    // when there is none yet (the integration just started).
+    const snapshot = sync.getSnapshot() ?? (await sync.refresh());
+    const entry = findEntry(gladys, snapshot, fields.device);
+    if (!entry) {
+      throw new Error(`Not a Starling account or space: ${fields.device}`);
+    }
+    if (entry.kind === account.key) {
+      // The option values are the keys of `account.balance`.
+      const type =
+        fields.balance_type === BALANCE_TYPES.CLEARED
+          ? BALANCE_TYPES.CLEARED
+          : BALANCE_TYPES.EFFECTIVE;
+      return {
+        balance: entry.account.balance[type],
+        currency: entry.account.currency,
+        name: entry.account.name,
+      };
+    }
+    // A savings space has one balance: what it holds.
+    return { balance: entry.goal.saved, currency: entry.goal.currency, name: entry.goal.name };
   },
 };

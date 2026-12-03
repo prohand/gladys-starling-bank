@@ -4,78 +4,126 @@
   "name": "Starling Bank",
   "description": {
     "en": "Starling Bank account: balance of the account and savings spaces",
-    "fr": "Intégration Starling Bank pour Gladys Assistant.",
-    "de": "Starling Bank-Integration für Gladys Assistant.",
-    "es": "Integración de Starling Bank para Gladys Assistant."
+    "fr": "Soldes de vos comptes Starling Bank et de vos espaces d'épargne",
+    "de": "Kontostände Ihrer Starling-Bank-Konten und Sparbereiche",
+    "es": "Saldos de sus cuentas Starling Bank y de sus espacios de ahorro"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-starling-bank:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-starling-bank/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["GB"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Create a personal access token in the Starling developer portal, with the account:read, balance:read and savings-goal:read permissions, then paste it below.",
+        "fr": "Créez un jeton d'accès personnel dans le portail développeur Starling, avec les autorisations account:read, balance:read et savings-goal:read, puis collez-le ci-dessous.",
+        "de": "Erstellen Sie im Starling-Entwicklerportal ein persönliches Zugriffstoken mit den Berechtigungen account:read, balance:read und savings-goal:read und fügen Sie es unten ein.",
+        "es": "Cree un token de acceso personal en el portal para desarrolladores de Starling, con los permisos account:read, balance:read y savings-goal:read, y péguelo a continuación."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://developer.starlingbank.com/",
+          "label": {
+            "en": "Starling developer portal",
+            "fr": "Portail développeur Starling",
+            "de": "Starling-Entwicklerportal",
+            "es": "Portal para desarrolladores de Starling"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "access_token",
+      "type": "secret",
+      "label": {
+        "en": "Personal access token",
+        "fr": "Jeton d'accès personnel",
+        "de": "Persönliches Zugriffstoken",
+        "es": "Token de acceso personal"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Read-only access to your accounts. Never shared outside Gladys.",
+        "fr": "Accès en lecture seule à vos comptes. Jamais partagé en dehors de Gladys.",
+        "de": "Nur-Lese-Zugriff auf Ihre Konten. Wird nie außerhalb von Gladys geteilt.",
+        "es": "Acceso de solo lectura a sus cuentas. Nunca se comparte fuera de Gladys."
+      },
+      "placeholder": {
+        "en": "Paste your token",
+        "fr": "Collez votre jeton",
+        "de": "Token hier einfügen",
+        "es": "Pegue su token"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "environment",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Environment",
+        "fr": "Environnement",
+        "de": "Umgebung",
+        "es": "Entorno"
+      },
+      "description": {
+        "en": "Sandbox is for a test token created on a Starling sandbox account.",
+        "fr": "Le bac à sable sert pour un jeton de test créé sur un compte sandbox Starling.",
+        "de": "Die Sandbox ist für ein Test-Token eines Starling-Sandbox-Kontos gedacht.",
+        "es": "El sandbox es para un token de prueba creado en una cuenta sandbox de Starling."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "production",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "production",
+          "label": {
+            "en": "Production (my real accounts)",
+            "fr": "Production (mes vrais comptes)",
+            "de": "Produktion (meine echten Konten)",
+            "es": "Producción (mis cuentas reales)"
+          }
+        },
+        {
+          "value": "sandbox",
+          "label": {
+            "en": "Sandbox (test)",
+            "fr": "Bac à sable (test)",
+            "de": "Sandbox (Test)",
+            "es": "Sandbox (prueba)"
+          }
+        }
       ]
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often balances are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des soldes, en secondes (une minute minimum).",
+        "de": "Wie oft die Kontostände gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de los saldos, en segundos (un minuto como mínimo)."
+      },
+      "placeholder": {
+        "en": "e.g. 300",
+        "fr": "ex. 300",
+        "de": "z. B. 300",
+        "es": "p. ej. 300"
       },
       "required": false,
       "default": 300,
@@ -85,95 +133,408 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "balance_changed",
+      "label": {
+        "en": "Balance changed",
+        "fr": "Solde modifié",
+        "de": "Kontostand geändert",
+        "es": "Saldo modificado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The effective balance of an account went up (money received) or down (payment).",
+        "fr": "Le solde effectif d'un compte a augmenté (argent reçu) ou baissé (paiement).",
+        "de": "Der verfügbare Kontostand eines Kontos ist gestiegen (Geldeingang) oder gesunken (Zahlung).",
+        "es": "El saldo efectivo de una cuenta ha subido (dinero recibido) o bajado (pago)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Account",
+            "fr": "Compte",
+            "de": "Konto",
+            "es": "Cuenta"
+          }
         },
         {
-          "key": "target",
+          "key": "direction",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Direction",
+            "fr": "Sens",
+            "de": "Richtung",
+            "es": "Sentido"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "increase",
+              "label": {
+                "en": "Money in",
+                "fr": "Entrée d'argent",
+                "de": "Geldeingang",
+                "es": "Entrada de dinero"
+              }
+            },
+            {
+              "value": "decrease",
+              "label": {
+                "en": "Money out",
+                "fr": "Sortie d'argent",
+                "de": "Geldausgang",
+                "es": "Salida de dinero"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "account_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Account name",
+            "fr": "Nom du compte",
+            "de": "Kontoname",
+            "es": "Nombre de la cuenta"
+          }
+        },
+        {
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "New balance",
+            "fr": "Nouveau solde",
+            "de": "Neuer Kontostand",
+            "es": "Nuevo saldo"
+          }
+        },
+        {
+          "key": "previous_balance",
+          "type": "number",
+          "label": {
+            "en": "Previous balance",
+            "fr": "Solde précédent",
+            "de": "Vorheriger Kontostand",
+            "es": "Saldo anterior"
+          }
+        },
+        {
+          "key": "change",
+          "type": "number",
+          "label": {
+            "en": "Change (negative when spent)",
+            "fr": "Variation (négative en cas de dépense)",
+            "de": "Änderung (negativ bei Ausgaben)",
+            "es": "Variación (negativa si es un gasto)"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency",
+            "fr": "Devise",
+            "de": "Währung",
+            "es": "Moneda"
+          }
+        }
+      ]
+    },
+    {
+      "key": "savings_goal_reached",
+      "label": {
+        "en": "Savings goal reached",
+        "fr": "Objectif d'épargne atteint",
+        "de": "Sparziel erreicht",
+        "es": "Objetivo de ahorro alcanzado"
+      },
+      "description": {
+        "en": "A savings space reached its target amount.",
+        "fr": "Un espace d'épargne a atteint son montant cible.",
+        "de": "Ein Sparbereich hat seinen Zielbetrag erreicht.",
+        "es": "Un espacio de ahorro ha alcanzado su importe objetivo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Savings space",
+            "fr": "Espace d'épargne",
+            "de": "Sparbereich",
+            "es": "Espacio de ahorro"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "goal_name",
+          "type": "string",
+          "label": {
+            "en": "Space name",
+            "fr": "Nom de l'espace",
+            "de": "Name des Sparbereichs",
+            "es": "Nombre del espacio"
+          }
+        },
+        {
+          "key": "total_saved",
+          "type": "number",
+          "label": {
+            "en": "Amount saved",
+            "fr": "Montant épargné",
+            "de": "Gesparter Betrag",
+            "es": "Importe ahorrado"
+          }
+        },
+        {
+          "key": "target",
+          "type": "number",
+          "label": {
+            "en": "Target",
+            "fr": "Objectif",
+            "de": "Ziel",
+            "es": "Objetivo"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency",
+            "fr": "Devise",
+            "de": "Währung",
+            "es": "Moneda"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "Starling connection lost",
+        "fr": "Connexion à Starling perdue",
+        "de": "Verbindung zu Starling verloren",
+        "es": "Conexión con Starling perdida"
+      },
+      "description": {
+        "en": "The balances can no longer be read: token refused or API unreachable.",
+        "fr": "Les soldes ne peuvent plus être lus : jeton refusé ou API injoignable.",
+        "de": "Die Kontostände können nicht mehr gelesen werden: Token abgelehnt oder API nicht erreichbar.",
+        "es": "Los saldos ya no se pueden leer: token rechazado o API inaccesible."
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "type": "multi_select",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
+          "options": [
+            {
+              "value": "auth",
+              "label": {
+                "en": "Token refused",
+                "fr": "Jeton refusé",
+                "de": "Token abgelehnt",
+                "es": "Token rechazado"
+              }
+            },
+            {
+              "value": "unreachable",
+              "label": {
+                "en": "API unreachable",
+                "fr": "API injoignable",
+                "de": "API nicht erreichbar",
+                "es": "API inaccesible"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_balances",
+      "label": {
+        "en": "Refresh the balances",
+        "fr": "Actualiser les soldes",
+        "de": "Kontostände aktualisieren",
+        "es": "Actualizar los saldos"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the Starling balances now, without waiting for the next refresh.",
+        "fr": "Lit les soldes Starling maintenant, sans attendre le prochain rafraîchissement.",
+        "de": "Liest die Starling-Kontostände sofort, ohne auf die nächste Aktualisierung zu warten.",
+        "es": "Lee los saldos de Starling ahora, sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "account_count",
+          "type": "number",
+          "label": {
+            "en": "Number of accounts",
+            "fr": "Nombre de comptes",
+            "de": "Anzahl der Konten",
+            "es": "Número de cuentas"
+          }
+        },
+        {
+          "key": "savings_goal_count",
+          "type": "number",
+          "label": {
+            "en": "Number of savings spaces",
+            "fr": "Nombre d'espaces d'épargne",
+            "de": "Anzahl der Sparbereiche",
+            "es": "Número de espacios de ahorro"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_balance",
+      "label": {
+        "en": "Get a balance",
+        "fr": "Lire un solde",
+        "de": "Kontostand abrufen",
+        "es": "Obtener un saldo"
+      },
+      "description": {
+        "en": "Give the balance of an account or savings space to the next actions of the scene.",
+        "fr": "Donne le solde d'un compte ou d'un espace d'épargne aux actions suivantes de la scène.",
+        "de": "Gibt den Stand eines Kontos oder Sparbereichs an die nächsten Aktionen der Szene weiter.",
+        "es": "Pasa el saldo de una cuenta o de un espacio de ahorro a las siguientes acciones de la escena."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Account or savings space",
+            "fr": "Compte ou espace d'épargne",
+            "de": "Konto oder Sparbereich",
+            "es": "Cuenta o espacio de ahorro"
+          },
           "required": true
+        },
+        {
+          "key": "balance_type",
+          "type": "select",
+          "label": {
+            "en": "Balance (accounts)",
+            "fr": "Solde (comptes)",
+            "de": "Kontostand (Konten)",
+            "es": "Saldo (cuentas)"
+          },
+          "required": false,
+          "default": "effective",
+          "options": [
+            {
+              "value": "effective",
+              "label": {
+                "en": "Effective (with pending transactions)",
+                "fr": "Effectif (avec les opérations en attente)",
+                "de": "Verfügbar (mit ausstehenden Umsätzen)",
+                "es": "Efectivo (con operaciones pendientes)"
+              }
+            },
+            {
+              "value": "cleared",
+              "label": {
+                "en": "Cleared (without pending transactions)",
+                "fr": "Comptabilisé (sans les opérations en attente)",
+                "de": "Gebucht (ohne ausstehende Umsätze)",
+                "es": "Contabilizado (sin operaciones pendientes)"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "Balance",
+            "fr": "Solde",
+            "de": "Kontostand",
+            "es": "Saldo"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency",
+            "fr": "Devise",
+            "de": "Währung",
+            "es": "Moneda"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Name",
+            "fr": "Nom",
+            "de": "Name",
+            "es": "Nombre"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "balances",
+      "label": {
+        "en": "Starling balances",
+        "fr": "Soldes Starling",
+        "de": "Starling-Kontostände",
+        "es": "Saldos de Starling"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Balance of each account, progress of the savings spaces, refresh button.",
+        "fr": "Solde de chaque compte, progression des espaces d'épargne, bouton d'actualisation.",
+        "de": "Stand jedes Kontos, Fortschritt der Sparbereiche, Schaltfläche zum Aktualisieren.",
+        "es": "Saldo de cada cuenta, progreso de los espacios de ahorro, botón de actualización."
+      },
+      "icon": "credit-card",
+      "action_timeout_seconds": 30
     }
   ]
 }

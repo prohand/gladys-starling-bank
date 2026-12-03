@@ -19,6 +19,9 @@ Include, when you can:
 - what an attacker can do, and the steps to reproduce it;
 - the log lines that help (remove tokens, passwords and addresses first).
 
+Never share your Starling personal access token, even in a private report:
+revoke it in the Starling developer portal if you think it leaked.
+
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 

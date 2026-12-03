@@ -1,73 +1,147 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateWidgetContent } from '@gladysassistant/integration-sdk';
+import { validateWidgetContent, WIDGET_COLORS } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import {
+  BALANCES_ACTIONS,
+  BALANCES_WIDGET,
+  WIDGETS,
+  buildBalancesContent,
+  refreshWidgets,
+} from '../src/widgets.js';
+import { createStarlingSync } from '../src/sync.js';
+import { MESSAGES } from '../src/messages.js';
+import { CONFIG, createFakeStarling } from './fixtures.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const balances = WIDGETS[BALANCES_WIDGET];
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+function setup() {
+  const gladys = createFakeGladys();
+  const starling = createFakeStarling();
+  const sync = createStarlingSync(gladys, { createClient: starling.createClient });
+  sync.setConfig(CONFIG);
+  return { gladys, starling, sync };
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
+const getContent = (gladys, sync, language = 'en') =>
+  balances.get(gladys, { settings: {}, language, units: 'metric', sync });
+
+test('the balances content shows one tile per account and the savings spaces', async () => {
+  const { gladys, sync } = setup();
+  await sync.refresh();
+  const content = await getContent(gladys, sync);
   // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
+  assert.deepEqual(validateWidgetContent(content), []);
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+  const tiles = content.components.filter((c) => c.type === 'value');
+  assert.deepEqual(tiles, [
+    { type: 'value', label: 'Personal', icon: 'credit-card', unit: '£', value: 1180.25 },
+  ]);
+  const status = content.components.find((c) => c.type === 'status');
+  assert.deepEqual(
+    status.items.map((item) => [item.label, item.value]),
+    [
+      ['Holiday', '£250.00 / £1,000.00 (25 %)'],
+      ['Rainy day', '£80.00'],
+    ],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
+test('the amounts follow the language of the dashboard', async () => {
+  const { gladys, sync } = setup();
+  await sync.refresh();
+  const content = await getContent(gladys, sync, 'fr');
+  const status = content.components.find((c) => c.type === 'status');
+  assert.match(status.items[0].value, /250,00\s£/);
+});
+
+test('a reached space is green, a negative balance is red', async () => {
+  const { gladys, starling, sync } = setup();
+  const [account] = starling.state.accounts;
+  account.balance.effective = -15;
+  account.goals[0].saved = 1000;
+  await sync.refresh();
+  const content = await getContent(gladys, sync);
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.equal(content.components.find((c) => c.type === 'value').color, WIDGET_COLORS.DANGER);
+  const status = content.components.find((c) => c.type === 'status');
+  assert.equal(status.items[0].color, WIDGET_COLORS.SUCCESS);
+  assert.equal(status.items[1].color, WIDGET_COLORS.INFO);
+});
+
+test('without data, the widget says what to do and stays valid', async () => {
+  const content = buildBalancesContent(null, { connected: null, message: null });
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.ok(content.components.some((c) => c.type === 'text' && c.text.en));
+});
+
+test('a failed refresh keeps the last balances with the reason', async () => {
+  const { gladys, starling, sync } = setup();
+  await sync.refresh();
+  starling.state.failure = 401;
+  await sync.refresh().catch(() => {});
+  const content = await getContent(gladys, sync);
+  assert.deepEqual(validateWidgetContent(content), []);
+  const caption = content.components.find((c) => c.type === 'text');
+  assert.deepEqual(caption.text, MESSAGES.AUTH_FAILED);
+  assert.ok(
+    content.components.some((c) => c.type === 'value'),
+    'last balances kept',
+  );
+});
+
+test('the content budget holds with many accounts and spaces', () => {
+  const goals = Array.from({ length: 15 }, (_, i) => ({
+    uid: `g${i}`,
+    name: `A savings space with a very long name number ${i}`,
+    currency: 'GBP',
+    saved: 123456.78,
+    target: 999999.99,
+    percentage: 12,
+  }));
+  const accounts = Array.from({ length: 8 }, (_, i) => ({
+    uid: `a${i}`,
+    name: `Business account with a long name ${i}`,
+    currency: 'USD',
+    balance: { cleared: 1, effective: 1, pending: 0 },
+    savingsGoals: i === 0 ? goals : [],
+  }));
+  const content = buildBalancesContent({ accounts }, { connected: true, message: null });
+  assert.deepEqual(validateWidgetContent(content), []);
+});
+
+test('the refresh button is handled and answers a short toast', async () => {
+  const { gladys, starling, sync } = setup();
+  const content = await getContent(gladys, sync);
+  const button = content.components.find((c) => c.type === 'button');
+  assert.equal(button.action.key, BALANCES_ACTIONS.REFRESH);
+  const message = await balances.action(gladys, {
+    actionKey: button.action.key,
+    params: {},
+    settings: {},
+    sync,
+  });
+  assert.deepEqual(message, MESSAGES.REFRESHED);
+  for (const text of Object.values(message)) {
+    assert.ok(text.length <= 200);
   }
+  assert.ok(starling.requests.length > 0, 'the API was read');
 });
 
 test('an unknown widget action fails, so the user sees the error', async () => {
+  const { gladys, sync } = setup();
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
+    balances.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, sync }),
     /Unknown widget action/,
   );
+});
+
+test('the widget is reachable through the SDK handlers', async () => {
+  const { gladys, sync } = setup();
+  await sync.refresh();
+  gladys.onWidgetGet(BALANCES_WIDGET, (request) => balances.get(gladys, { ...request, sync }));
+  const ack = await gladys.fake.widgetGet(BALANCES_WIDGET);
+  assert.equal(ack.success, true);
 });
 
 test('refreshWidgets nudges every widget', () => {

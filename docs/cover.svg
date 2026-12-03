@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1446"/>
+      <stop offset="1" stop-color="#2c1f6b"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6935d3"/>
+      <stop offset="1" stop-color="#3fc1b0"/>
+    </linearGradient>
+    <linearGradient id="jar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <circle cx="690" cy="70" r="160" fill="#3fc1b0" opacity="0.10"/>
+  <circle cx="90" cy="500" r="180" fill="#6935d3" opacity="0.18"/>
+
+  <!-- Bank card -->
+  <g transform="translate(120 100) rotate(-8)">
+    <rect width="300" height="188" rx="20" fill="url(#card)"/>
+    <rect x="28" y="54" width="48" height="36" rx="6" fill="#ffd36e"/>
+    <path d="M28 66h48M28 78h48M44 54v36M60 54v36" stroke="#d9a93c" stroke-width="2"/>
+    <rect x="28" y="124" width="160" height="12" rx="6" fill="#ffffff" opacity="0.75"/>
+    <rect x="28" y="148" width="96" height="10" rx="5" fill="#ffffff" opacity="0.5"/>
+    <circle cx="248" cy="150" r="18" fill="#ffffff" opacity="0.55"/>
+    <circle cx="268" cy="150" r="18" fill="#ffffff" opacity="0.35"/>
+  </g>
+
+  <!-- Savings space: a jar of coins with a progress ring -->
+  <g transform="translate(500 92)">
+    <circle cx="90" cy="96" r="92" fill="none" stroke="#ffffff" stroke-opacity="0.15" stroke-width="14"/>
+    <path d="M90 4 A92 92 0 1 1 3 126" fill="none" stroke="#3fc1b0" stroke-width="14" stroke-linecap="round"/>
+    <rect x="48" y="44" width="84" height="104" rx="18" fill="url(#jar)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="3"/>
+    <rect x="58" y="34" width="64" height="14" rx="5" fill="#ffffff" opacity="0.7"/>
+    <ellipse cx="90" cy="134" rx="26" ry="7" fill="#ffd36e"/>
+    <ellipse cx="90" cy="124" rx="26" ry="7" fill="#f2c14e"/>
+    <ellipse cx="90" cy="114" rx="26" ry="7" fill="#ffd36e"/>
+    <ellipse cx="90" cy="104" rx="26" ry="7" fill="#f2c14e"/>
+    <text x="90" y="86" font-family="Lato, Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">£</text>
+  </g>
+
+  <!-- Balance line -->
+  <polyline points="130,356 210,340 280,348 360,318 430,330 510,300 600,292 690,268" fill="none" stroke="#3fc1b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <circle cx="690" cy="268" r="8" fill="#3fc1b0"/>
+
+  <text x="400" y="442" font-family="Lato, Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="68" font-weight="700" fill="#ffffff" text-anchor="middle">Starling Bank</text>
+  <text x="400" y="490" font-family="Lato, Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="24" fill="#c9c2f2" text-anchor="middle">Accounts &amp; savings spaces in Gladys</text>
+</svg>

@@ -2,7 +2,7 @@
   "name": "gladys-starling-bank",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Starling Bank integration for Gladys Assistant: balance of the accounts and savings spaces.",
   "type": "module",
   "main": "index.js",
   "scripts": {
