@@ -32,15 +32,20 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/starling.js                   Starling Bank API v2 client (read-only) + fetchSnapshot
+src/sync.js                       refresh loop: devices, states, scene triggers, status
+src/triggers.js                   scene triggers computed between two snapshots
+src/devices/index.js              snapshot -> discovery payload / states / lookup
+src/devices/account.js            one device per account (balances)
+src/devices/savingsGoal.js        one device per savings space (saved, target)
+src/actions.js                    manifest `actions` (test_connection)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/messages.js, src/money.js     user texts (en/fr/de/es), currency helpers
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
 docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/                             node --test, SDK fake Gladys + fake Starling API (test/fixtures.js)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
